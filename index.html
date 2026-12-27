@@ -6,90 +6,231 @@
 <meta name="description" content="Zmtq Mods: download Minecraft Fabric mods made by Zmtq.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="canonical" href="https://swextymc-sketch.github.io/zmtq-mods/">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&display=swap">
 <style>
 :root{--bg:#0c0f1e;--panel:#151a30;--line:#2a3154;--text:#eef0fb;--dim:#a3a9c8;--accent:#9b5cff;--link:#c3a1ff;color-scheme:dark}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}
-main,footer{max-width:760px;margin:0 auto;padding:32px 18px}
-header{border-bottom:3px solid var(--accent);padding-bottom:18px}
-h1{margin:0;font:800 clamp(2.2rem,9vw,3.6rem)/1 ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase}
-h1 span{color:var(--accent)}
-header p{margin:10px 0 0;color:var(--dim)}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
 a{color:var(--link)}
-nav{display:flex;flex-wrap:wrap;gap:18px;margin-top:16px}
-h2{font-size:1.3rem;margin:36px 0 12px}
-h3{margin:0;font-size:1.2rem}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 12px}
-.meta{color:var(--dim);font-size:.85rem;margin:4px 0}
-.desc{white-space:pre-wrap;overflow-wrap:anywhere}
-.btn{display:inline-block;margin:4px 8px 0 0;padding:9px 16px;border-radius:8px;background:var(--accent);color:#0c0f1e;font-weight:600;text-decoration:none;overflow-wrap:anywhere}
-ol{padding-left:36px}
-.panel p{margin:6px 0 0}
-footer{color:var(--dim);font-size:.85rem}
-[hidden]{display:none}
+h1,h2,h3{font-family:"Pixelify Sans",ui-monospace,monospace;line-height:1;margin:0}
+.btn{display:inline-block;font:700 1.05rem/1.2 system-ui,sans-serif;padding:12px 22px;border:0;border-radius:6px;background:var(--accent);color:#0c0f1e;text-decoration:none;cursor:pointer;box-shadow:0 4px 0 #6230b8;overflow-wrap:anywhere}
+.btn:hover{background:#ad79ff}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.quiet{background:#2a3154;color:var(--text);box-shadow:0 4px 0 #1b2140}
+.quiet:hover{background:#38406b}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+#home{height:100vh;height:100svh;min-height:520px;display:flex;flex-direction:column;align-items:center;padding:4vh 18px 5vh;text-align:center}
+#home h1{font-size:clamp(3.2rem,14vw,8.5rem);text-transform:uppercase;white-space:nowrap}
+#home h1 span{color:var(--accent)}
+#skinBox{flex:1;min-height:0;width:100%;display:flex;justify-content:center;margin:1vh 0 2vh}
+#skinBox canvas{display:block}
+#skinBox img{height:100%;image-rendering:pixelated}
+#home .btn{font-size:1.4rem;padding:14px 54px}
+
+#mods{max-width:1000px;margin:0 auto;padding:28px 18px 60px}
+#mods h1{font-size:clamp(2.4rem,8vw,4rem);margin:28px 0 20px}
+#mods h2{font-size:1.7rem;margin:44px 0 14px}
+#mods h3,dialog h2{font-size:1.5rem;overflow-wrap:anywhere}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
+.mod{display:flex;flex-direction:column;overflow:hidden}
+.mod img{width:calc(100% + 36px);margin:-18px -18px 16px;aspect-ratio:16/9;object-fit:cover}
+.meta{color:var(--dim);font-size:.9rem;margin:8px 0}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 18px}
+.mod .text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:auto}
+ol{margin:0;padding-left:38px!important}
+.help{display:grid;gap:12px}
+.help p{margin:8px 0 0}
+footer{color:var(--dim);font-size:.85rem;margin-top:44px}
+dialog{width:min(720px,calc(100% - 28px));max-height:88vh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:22px}
+dialog::backdrop{background:#060812cc}
+dialog img{display:block;max-width:100%;border-radius:8px;margin:0 0 14px}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
 </style>
 </head>
 <body>
-<main>
-<header>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<main id="home">
   <h1><span>Zmtq</span> Mods</h1>
-  <p>Fabric mods for Minecraft, made by Zmtq.</p>
-  <nav><a href="#downloads">Downloads</a><a href="#install">How to install</a><a href="#help">Help</a></nav>
-</header>
-
-<h2 id="downloads">Downloads</h2>
-<p id="status" class="panel" role="status">Loading mods...</p>
-<div id="list"></div>
-
-<h2 id="install">How to install</h2>
-<ol class="panel">
-  <li>Install <a href="https://fabricmc.net/use/installer/">Fabric Loader</a> for the Minecraft version listed on the mod.</li>
-  <li>Put <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> in your <code>mods</code> folder if the mod needs it.</li>
-  <li>Drop the downloaded <code>.jar</code> into the same folder.</li>
-  <li>Start Minecraft with the Fabric profile.</li>
-</ol>
-
-<h2 id="help">Help</h2>
-<div class="panel"><h3>Where is my mods folder?</h3>
-<p>On Windows, press Win+R, type <code>%appdata%\.minecraft</code> and open <code>mods</code>. If it isn't there, make it.</p></div>
-<div class="panel"><h3>The game crashes on start</h3>
-<p>Check that the mod, Fabric Loader and Fabric API all match your Minecraft version.</p></div>
-<div class="panel"><h3>Can I use these on servers?</h3>
-<p>Check the server's rules first. Many servers ban players for client mods that give an advantage.</p></div>
+  <div id="skinBox" role="img" aria-label="Zmtq's Minecraft skin"></div>
+  <a class="btn" href="#mods">Mods</a>
 </main>
-<footer>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</footer>
 
+<main id="mods" hidden>
+  <a class="btn quiet" href="#">Back</a>
+  <h1>Mods</h1>
+  <p id="status" class="panel" role="status">Loading mods...</p>
+  <div id="list"></div>
+
+  <h2>How to install</h2>
+  <ol class="panel">
+    <li>Install <a href="https://fabricmc.net/use/installer/">Fabric Loader</a> for the Minecraft version listed on the mod.</li>
+    <li>Put <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> in your <code>mods</code> folder if the mod needs it.</li>
+    <li>Drop the downloaded <code>.jar</code> into the same folder.</li>
+    <li>Start Minecraft with the Fabric profile.</li>
+  </ol>
+
+  <h2>Help</h2>
+  <div class="help">
+    <div class="panel"><h3>Where is my mods folder?</h3><p>On Windows, press Win+R, type <code>%appdata%\.minecraft</code> and open <code>mods</code>. If it isn't there, make it.</p></div>
+    <div class="panel"><h3>The game crashes on start</h3><p>Check that the mod, Fabric Loader and Fabric API all match your Minecraft version.</p></div>
+    <div class="panel"><h3>Can I use these on servers?</h3><p>Check the server's rules first. Many servers ban players for client mods that give an advantage.</p></div>
+  </div>
+  <footer>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</footer>
+</main>
+
+<dialog id="preview"><div id="previewBody"></div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/skinview3d@3.4.2/bundles/skinview3d.bundle.js"></script>
 <script>
+const $ = id => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const mouse = {x: innerWidth / 2, y: innerHeight / 2, moved: false};
+for (const type of ["pointermove", "pointerdown"]) addEventListener(type, e => {
+  mouse.x = e.clientX; mouse.y = e.clientY; mouse.moved = true;
+});
+
+// Front page and mods page
+function route() {
+  const mods = location.hash === "#mods";
+  $("home").hidden = mods;
+  $("mods").hidden = !mods;
+  if ($("preview").open) $("preview").close();
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", route);
+route();
+
+// Background: blocks light up around the mouse and fade out behind it
+(() => {
+  const c = $("bg"), g = c.getContext("2d"), S = 44, R = 170;
+  let cols, rows, heat, px = mouse.x, py = mouse.y;
+  function size() {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    c.width = innerWidth * d; c.height = innerHeight * d;
+    g.setTransform(d, 0, 0, d, 0, 0);
+    cols = Math.ceil(innerWidth / S); rows = Math.ceil(innerHeight / S);
+    heat = new Float32Array(cols * rows);
+  }
+  addEventListener("resize", size);
+  size();
+  function frame(t) {
+    // Drift around by itself until the mouse moves
+    const tx = mouse.moved || calm ? mouse.x : innerWidth * (.5 + .35 * Math.cos(t / 1700));
+    const ty = mouse.moved || calm ? mouse.y : innerHeight * (.5 + .3 * Math.sin(t / 1100));
+    px += (tx - px) * .2; py += (ty - py) * .2;
+    g.clearRect(0, 0, innerWidth, innerHeight);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const i = y * cols + x, X = x * S, Y = y * S;
+      const near = Math.max(0, 1 - Math.hypot(X + S / 2 - px, Y + S / 2 - py) / R);
+      heat[i] = Math.max(near, heat[i] * (calm ? 0 : .955));
+      const h = heat[i], s = S - 3;
+      g.fillStyle = "rgba(42,49,84,.22)";
+      g.fillRect(X, Y, s, s);
+      if (h < .01) continue;
+      g.fillStyle = "rgba(155,92,255," + h * .6 + ")";
+      g.fillRect(X, Y, s, s);
+      g.fillStyle = "rgba(225,205,255," + h * .5 + ")";
+      g.fillRect(X, Y, s, 4); g.fillRect(X, Y, 4, s);
+      g.fillStyle = "rgba(12,15,30," + h * .5 + ")";
+      g.fillRect(X, Y + s - 4, s, 4); g.fillRect(X + s - 4, Y, 4, s);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+// 3D skin that looks at the mouse
 (async () => {
-  const status = document.getElementById("status");
-  const say = t => { status.textContent = t; status.hidden = !t; };
+  const box = $("skinBox"), skins = ["https://mc-heads.net/skin/zmtq", "https://minotar.net/skin/zmtq"];
+  try {
+    const canvas = document.createElement("canvas");
+    const viewer = new skinview3d.SkinViewer({canvas, width: 300, height: 400});
+    try { await viewer.loadSkin(skins[0]); } catch { await viewer.loadSkin(skins[1]); }
+    box.append(canvas);
+    viewer.controls.enableZoom = viewer.controls.enableRotate = viewer.controls.enablePan = false;
+    viewer.zoom = .9;
+    if (!calm) viewer.animation = new skinview3d.IdleAnimation();
+    const fit = () => { if (box.clientHeight) viewer.setSize(Math.min(box.clientWidth, box.clientHeight), box.clientHeight); };
+    new ResizeObserver(fit).observe(box);
+    fit();
+    const player = viewer.playerObject, head = player.skin.head;
+    (function look() {
+      if (!$("home").hidden) {
+        const r = canvas.getBoundingClientRect();
+        const dx = mouse.moved ? (mouse.x - r.left - r.width / 2) / (innerWidth / 2) : 0;
+        const dy = mouse.moved ? (mouse.y - r.top - r.height * .22) / (innerHeight / 2) : 0;
+        const lim = v => Math.max(-1, Math.min(1, v));
+        head.rotation.y += (lim(dx) * .75 - head.rotation.y) * .12;
+        head.rotation.x += (lim(dy) * .5 - head.rotation.x) * .12;
+        player.rotation.y += (lim(dx) * .45 - player.rotation.y) * .07;
+      }
+      requestAnimationFrame(look);
+    })();
+  } catch {
+    const img = new Image();
+    img.src = "https://mc-heads.net/body/zmtq/400";
+    img.alt = "";
+    box.replaceChildren(img);
+  }
+})();
+
+// Mods: every GitHub release with a .jar attached
+(async () => {
+  const say = t => { $("status").textContent = t; $("status").hidden = !t; };
   const el = (tag, text, cls) => {
     const e = document.createElement(tag);
     if (text) e.textContent = text;
     if (cls) e.className = cls;
     return e;
   };
-  // Every GitHub release with a .jar attached shows up as a mod.
+  const picture = src => { const i = new Image(); i.src = src; i.alt = ""; i.onerror = () => i.remove(); return i; };
+  const IMG = /!\[[^\]]*\]\((https:\/\/[^\s)]+)[^)]*\)|<img[^>]*src="(https:\/\/[^"]+)"[^>]*>/g;
+
+  function open(m) {
+    const close = el("button", "Close", "btn quiet"), row = el("div", "", "row");
+    close.onclick = () => $("preview").close();
+    row.append(...m.jars.map(download), close);
+    $("previewBody").replaceChildren(...m.pics.map(picture), el("h2", m.name), el("p", m.meta, "meta"), el("p", m.text || "No description yet.", "text"), row);
+    $("preview").showModal();
+    $("preview").scrollTop = 0;
+  }
+  function download(jar, i, all) {
+    const a = el("a", all.length > 1 ? "Download " + jar.name : "Download", "btn");
+    a.href = jar.browser_download_url;
+    return a;
+  }
+  $("preview").onclick = e => { if (e.target === $("preview")) $("preview").close(); };
+
   try {
     const res = await fetch("https://api.github.com/repos/swextymc-sketch/zmtq-mods/releases?per_page=100");
     if (!res.ok) throw new Error(res.status);
-    let count = 0;
-    for (const r of await res.json()) {
-      const jars = r.assets.filter(a => a.name.toLowerCase().endsWith(".jar"));
-      if (!jars.length) continue;
-      count++;
-      const card = el("article", "", "panel");
-      card.append(el("h3", r.name || r.tag_name));
-      card.append(el("p", r.tag_name + " - " + new Date(r.published_at).toLocaleDateString(), "meta"));
-      if (r.body) card.append(el("p", r.body, "desc"));
-      for (const jar of jars) {
-        const a = el("a", "Download " + jar.name, "btn");
-        a.href = jar.browser_download_url;
-        card.append(a);
-      }
-      document.getElementById("list").append(card);
+    const mods = (await res.json()).map(r => {
+      const body = r.body || "", jars = r.assets.filter(a => a.name.toLowerCase().endsWith(".jar"));
+      const count = jars.reduce((n, a) => n + a.download_count, 0);
+      return {
+        name: r.name || r.tag_name, jars,
+        pics: [...body.matchAll(IMG)].map(x => x[1] || x[2]),
+        text: body.replace(IMG, "").replace(/^#+\s*/gm, "").replace(/\*\*/g, "").trim(),
+        meta: [r.tag_name, new Date(r.published_at).toLocaleDateString(), count + (count === 1 ? " download" : " downloads")].join("  |  ")
+      };
+    }).filter(m => m.jars.length);
+    for (const m of mods) {
+      const card = el("article", "", "panel mod"), row = el("div", "", "row"), more = el("button", "Preview", "btn quiet");
+      if (m.pics[0]) card.append(picture(m.pics[0]));
+      card.append(el("h3", m.name), el("p", m.meta, "meta"));
+      if (m.text) card.append(el("p", m.text, "text"));
+      more.onclick = () => open(m);
+      row.append(more, download(m.jars[0], 0, [1]));
+      card.append(row);
+      $("list").append(card);
     }
-    say(count ? "" : "No mods yet. Check back soon.");
+    say(mods.length ? "" : "No mods yet. Check back soon.");
   } catch {
     say("Couldn't load the mods right now. Try again in a bit.");
   }
